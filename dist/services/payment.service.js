@@ -12,6 +12,7 @@ const env_1 = require("../config/env");
 const User_model_1 = __importDefault(require("../models/User.model"));
 const Commission_model_1 = __importDefault(require("../models/Commission.model"));
 const Transaction_model_1 = __importDefault(require("../models/Transaction.model"));
+const token_service_1 = require("./token.service");
 // Create Flutterwave instance
 const createFlutterwaveInstance = () => {
     return new flutterwave_node_v3_1.default(env_1.env.FLUTTERWAVE_PUBLIC_KEY, env_1.env.FLUTTERWAVE_SECRET_KEY);
@@ -28,6 +29,10 @@ async function initiatePayment(paymentData, transactionService) {
                 email: paymentData.customerEmail,
                 phonenumber: paymentData.customerPhone || '',
                 name: paymentData.customerName,
+            },
+            meta: {
+                purchaseType: paymentData.purchaseType || 'general',
+                tokenAmount: paymentData.tokenAmount || 0,
             },
             customizations: {
                 title: 'FarmFlow Payment',
@@ -48,7 +53,13 @@ async function initiatePayment(paymentData, transactionService) {
                 transactionType: paymentData.transactionType || 'income',
                 amount: paymentData.amount,
                 date: new Date(),
-                category: paymentData.category || 'Payment',
+                category: paymentData.category || (paymentData.purchaseType === 'token' ? 'Token Purchase' : 'Payment'),
+                purpose: (paymentData.purchaseType === 'token'
+                    ? 'token_purchase'
+                    : paymentData.purchaseType === 'subscription'
+                        ? 'subscription'
+                        : 'general'),
+                tokenAmount: paymentData.tokenAmount,
                 description: paymentData.paymentDescription,
                 paymentMethod: 'flutterwave',
                 paymentStatus: 'pending',
@@ -90,11 +101,15 @@ async function verifyPayment(transactionId, transactionService) {
                 // This should not happen in a normal flow
                 throw new Error('Transaction not found for payment verification');
             }
+            const wasCompleted = transaction.paymentStatus === 'completed';
             // Update transaction status
             await transactionService.updateTransaction(transaction._id.toString(), {
                 paymentStatus: 'completed',
                 paymentId: transactionId,
             }, transaction.tenantId.toString(), transaction.recordedBy.toString());
+            if (!wasCompleted && transaction.tokenAmount && transaction.tokenAmount > 0) {
+                await token_service_1.TokenService.addTokens(transaction.tenantId.toString(), transaction.tokenAmount);
+            }
             // Handle referral commission
             const user = await User_model_1.default.findById(transaction.recordedBy);
             if (user && user.referrer && response.data) {
@@ -138,9 +153,6 @@ async function verifyPayment(transactionId, transactionService) {
 }
 async function handleWebhook(payload, transactionService) {
     try {
-        // TODO: Verify webhook signature (implement based on Flutterwave docs)
-        const secretHash = env_1.env.FLUTTERWAVE_SECRET_HASH;
-        // Add signature verification logic here
         const { event, data } = payload;
         if (event === 'charge.completed' && data.status === 'successful') {
             const tx_ref = data.tx_ref;
@@ -150,11 +162,15 @@ async function handleWebhook(payload, transactionService) {
                 console.error('Transaction not found for webhook processing');
                 return;
             }
+            const wasCompleted = transaction.paymentStatus === 'completed';
             // Update transaction status
             await transactionService.updateTransaction(transaction._id.toString(), {
                 paymentStatus: 'completed',
                 paymentId: data.id.toString(),
             }, transaction.tenantId.toString(), transaction.recordedBy.toString());
+            if (!wasCompleted && transaction.tokenAmount && transaction.tokenAmount > 0) {
+                await token_service_1.TokenService.addTokens(transaction.tenantId.toString(), transaction.tokenAmount);
+            }
             // Handle referral commission
             const user = await User_model_1.default.findById(transaction.recordedBy);
             if (user && user.referrer && data) {

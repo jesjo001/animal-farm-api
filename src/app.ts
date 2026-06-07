@@ -44,6 +44,14 @@ if (env.API_DOCS_ENABLED) {
 }
 
 // Routes
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'FarmFlow API is running',
+    version: '1.0.0',
+  });
+});
+
 app.use('/api', routes);
 
 // Error handling

@@ -17,7 +17,7 @@ const app = (0, express_1.default)();
 // Security middleware
 app.use((0, helmet_1.default)());
 app.use((0, cors_1.default)({
-    origin: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:8080', 'http://localhost:8081'],
+    origin: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:5178', 'http://localhost:8081'],
     credentials: true,
 }));
 // Rate limiting
@@ -41,6 +41,13 @@ if (env_1.env.API_DOCS_ENABLED) {
     app.use('/api-docs', swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup({}));
 }
 // Routes
+app.get('/', (req, res) => {
+    res.json({
+        success: true,
+        message: 'FarmFlow API is running',
+        version: '1.0.0',
+    });
+});
 app.use('/api', routes_1.default);
 // Error handling
 app.use(errorHandler_middleware_1.notFoundHandler);

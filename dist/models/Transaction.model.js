@@ -63,6 +63,15 @@ const transactionSchema = new mongoose_1.Schema({
         type: String,
         trim: true,
     },
+    purpose: {
+        type: String,
+        enum: ['token_purchase', 'subscription', 'general'],
+        default: 'general',
+    },
+    tokenAmount: {
+        type: Number,
+        min: 0,
+    },
     description: {
         type: String,
         trim: true,

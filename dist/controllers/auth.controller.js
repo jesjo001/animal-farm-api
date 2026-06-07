@@ -31,6 +31,7 @@ const login = async (req, res, next) => {
     try {
         const data = validators_1.loginSchema.parse(req.body);
         const result = await getAuthService().login(data);
+        console.log('Login successful for user:', result.user);
         res.json({
             success: true,
             message: 'Login successful',
@@ -41,6 +42,7 @@ const login = async (req, res, next) => {
         });
     }
     catch (error) {
+        console.log('Login error:', error);
         next(error);
     }
 };

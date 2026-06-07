@@ -7,6 +7,8 @@ export interface ITransaction extends Document {
     date: Date;
     category: string;
     productType?: string;
+    purpose?: 'token_purchase' | 'subscription' | 'general';
+    tokenAmount?: number;
     description?: string;
     animalId?: mongoose.Types.ObjectId;
     recordedBy: mongoose.Types.ObjectId;

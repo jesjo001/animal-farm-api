@@ -11,6 +11,8 @@ export interface PaymentData {
     userId: string;
     transactionType?: 'income' | 'expense';
     category?: string;
+    purchaseType?: 'token' | 'subscription' | 'general';
+    tokenAmount?: number;
 }
 export interface PaymentResponse {
     success: boolean;

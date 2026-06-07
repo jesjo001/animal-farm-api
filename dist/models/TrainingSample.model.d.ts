@@ -6,6 +6,8 @@ export interface ITrainingSample extends Document {
     isValidated: boolean;
     features: any;
     audioUrl: string;
+    createdAt?: Date;
+    updatedAt?: Date;
 }
 export declare const TrainingSampleModel: import("mongoose").Model<ITrainingSample, {}, {}, {}, Document<unknown, {}, ITrainingSample, {}, {}> & ITrainingSample & Required<{
     _id: import("mongoose").Types.ObjectId;

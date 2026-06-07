@@ -155,10 +155,10 @@ export declare const resetPasswordSchema: z.ZodObject<{
     token: z.ZodString;
     newPassword: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    newPassword: string;
     token: string;
+    newPassword: string;
 }, {
-    newPassword: string;
     token: string;
+    newPassword: string;
 }>;
 //# sourceMappingURL=validators.d.ts.map

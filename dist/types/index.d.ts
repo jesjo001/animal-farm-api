@@ -47,6 +47,8 @@ export interface CreateTransactionDTO {
     date: Date;
     category: string;
     productType?: string;
+    purpose?: 'token_purchase' | 'subscription' | 'general';
+    tokenAmount?: number;
     description?: string;
     animalId?: string;
     paymentMethod?: 'cash' | 'bank_transfer' | 'mobile_money' | 'credit_card' | 'check' | 'flutterwave';
@@ -81,6 +83,8 @@ export interface PaymentData {
     userId: string;
     transactionType?: 'income' | 'expense';
     category?: string;
+    purchaseType?: 'token' | 'subscription' | 'general';
+    tokenAmount?: number;
 }
 export interface ChangePasswordDTO {
     currentPassword: string;

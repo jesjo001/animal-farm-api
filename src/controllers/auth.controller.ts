@@ -33,6 +33,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
     const data = loginSchema.parse(req.body);
     const result = await getAuthService().login(data);
 
+    console.log('Login successful for user:', result.body);
     res.json({
       success: true,
       message: 'Login successful',
@@ -42,6 +43,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
       },
     });
   } catch (error) {
+    console.log('Login error:', error);
     next(error);
   }
 };

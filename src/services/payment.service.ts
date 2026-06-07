@@ -84,11 +84,11 @@ export async function initiatePayment(
         amount: paymentData.amount,
         date: new Date(),
         category: paymentData.category || (paymentData.purchaseType === 'token' ? 'Token Purchase' : 'Payment'),
-        purpose: paymentData.purchaseType === 'token'
+        purpose: (paymentData.purchaseType === 'token'
           ? 'token_purchase'
           : paymentData.purchaseType === 'subscription'
             ? 'subscription'
-            : 'general',
+            : 'general') as 'token_purchase' | 'subscription' | 'general',
         tokenAmount: paymentData.tokenAmount,
         description: paymentData.paymentDescription,
         paymentMethod: 'flutterwave' as const,

@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { ZodError } from 'zod';
 import { AppError } from '../utils/errors';
 import logger from '../config/logger';
 
@@ -14,6 +15,11 @@ export const errorHandler = (
   if (error instanceof AppError) {
     statusCode = error.statusCode;
     message = error.message;
+  } else if (error instanceof ZodError) {
+    statusCode = 400;
+    message = `Validation failed: ${error.errors
+      .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+      .join(', ')}`;
   }
 
   // Log error

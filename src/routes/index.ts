@@ -14,6 +14,7 @@ import subscriptionRoutes from './subscription.routes';
 import referralRoutes from './referral.routes';
 import sexingRoutes from './sexing.routes';
 import trainingRoutes from './training.routes';
+import shopRoutes from './shop.routes';
 
 const router = Router();
 
@@ -33,6 +34,7 @@ router.use('/subscriptions', subscriptionRoutes);
 router.use('/referrals', referralRoutes);
 router.use('/sexing', sexingRoutes);
 router.use('/training', trainingRoutes);
+router.use('/shop', shopRoutes);
 
 // Health check
 router.get('/health', (req, res) => {

@@ -13,7 +13,8 @@
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "format": "prettier --write src/**/*.ts",
-    "docs": "swagger-jsdoc -d swaggerDef.js src/routes/*.ts -o swagger.json"
+    "docs": "swagger-jsdoc -d swaggerDef.js src/routes/*.ts -o swagger.json",
+    "seed:shop": "ts-node-dev --transpile-only src/scripts/seedShop.ts"
   },
   "keywords": [
     "agriculture",

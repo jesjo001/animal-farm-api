@@ -79,6 +79,26 @@ export class ShopService {
     return product;
   }
 
+  async getPublicProducts(query: Record<string, any>): Promise<any[]> {
+    const products = await this.getProducts(query, false);
+    return products.map((product) => ({
+      ...product.toJSON(),
+      // Never expose internal margin data on the public storefront.
+      cost: 0,
+    }));
+  }
+
+  async getPublicProductById(id: string): Promise<any> {
+    const product = await this.getProductById(id);
+    if (product.status !== 'active') {
+      throw new NotFoundError('Product not found');
+    }
+    return {
+      ...product.toJSON(),
+      cost: 0,
+    };
+  }
+
   async createProduct(
     data: Record<string, any>,
     actor: ShopActor
@@ -412,6 +432,19 @@ export class ShopService {
   async getSuppliers(): Promise<IShopSupplier[]> {
     await this.ensureSuppliers();
     return this.supplierRepository.find({}, { sort: { createdAt: 1 } });
+  }
+
+  async getPublicSuppliers(): Promise<any[]> {
+    await this.ensureSuppliers();
+    const suppliers = await this.supplierRepository.find(
+      { connected: true },
+      { sort: { createdAt: 1 } }
+    );
+    return suppliers.map((supplier) => ({
+      ...supplier.toJSON(),
+      // Public visitors do not need to see the configured margin.
+      defaultMarkup: 0,
+    }));
   }
 
   async getSupplierById(id: string): Promise<IShopSupplier> {

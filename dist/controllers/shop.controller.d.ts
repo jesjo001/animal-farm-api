@@ -1,0 +1,20 @@
+import { Request, Response, NextFunction } from 'express';
+export declare const getProducts: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getProduct: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getPublicProducts: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getPublicProduct: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const createProduct: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const updateProduct: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const deleteProduct: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const duplicateProduct: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getOrders: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getOrder: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const createOrder: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const updateOrder: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getSuppliers: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getPublicSuppliers: (_req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const updateSupplier: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const syncSupplier: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getSupplierCatalog: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getOverviewStats: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+//# sourceMappingURL=shop.controller.d.ts.map

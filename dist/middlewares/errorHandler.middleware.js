@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.notFoundHandler = exports.errorHandler = void 0;
+const zod_1 = require("zod");
 const errors_1 = require("../utils/errors");
 const logger_1 = __importDefault(require("../config/logger"));
 const errorHandler = (error, req, res, next) => {
@@ -12,6 +13,12 @@ const errorHandler = (error, req, res, next) => {
     if (error instanceof errors_1.AppError) {
         statusCode = error.statusCode;
         message = error.message;
+    }
+    else if (error instanceof zod_1.ZodError) {
+        statusCode = 400;
+        message = `Validation failed: ${error.errors
+            .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+            .join(', ')}`;
     }
     // Log error
     logger_1.default.error({

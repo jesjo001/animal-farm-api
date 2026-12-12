@@ -161,4 +161,198 @@ export declare const resetPasswordSchema: z.ZodObject<{
     token: string;
     newPassword: string;
 }>;
+export declare const createShopProductSchema: z.ZodObject<{
+    name: z.ZodString;
+    sku: z.ZodString;
+    category: z.ZodEnum<["feed", "health", "equipment", "poultry", "seeds", "tools", "produce"]>;
+    description: z.ZodString;
+    price: z.ZodNumber;
+    compareAtPrice: z.ZodOptional<z.ZodNumber>;
+    cost: z.ZodDefault<z.ZodNumber>;
+    stock: z.ZodDefault<z.ZodNumber>;
+    lowStockThreshold: z.ZodDefault<z.ZodNumber>;
+    unit: z.ZodDefault<z.ZodString>;
+    imageUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+    supplierPlatform: z.ZodDefault<z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>>;
+    supplierName: z.ZodDefault<z.ZodString>;
+    supplierUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+    dropshipped: z.ZodDefault<z.ZodBoolean>;
+    status: z.ZodDefault<z.ZodEnum<["active", "draft", "archived"]>>;
+    featured: z.ZodDefault<z.ZodBoolean>;
+    tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    status: "active" | "draft" | "archived";
+    name: string;
+    description: string;
+    cost: number;
+    sku: string;
+    category: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce";
+    price: number;
+    stock: number;
+    lowStockThreshold: number;
+    unit: string;
+    supplierPlatform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+    supplierName: string;
+    dropshipped: boolean;
+    featured: boolean;
+    tags: string[];
+    compareAtPrice?: number | undefined;
+    imageUrl?: string | undefined;
+    supplierUrl?: string | undefined;
+}, {
+    name: string;
+    description: string;
+    sku: string;
+    category: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce";
+    price: number;
+    status?: "active" | "draft" | "archived" | undefined;
+    cost?: number | undefined;
+    compareAtPrice?: number | undefined;
+    stock?: number | undefined;
+    lowStockThreshold?: number | undefined;
+    unit?: string | undefined;
+    imageUrl?: string | undefined;
+    supplierPlatform?: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping" | undefined;
+    supplierName?: string | undefined;
+    supplierUrl?: string | undefined;
+    dropshipped?: boolean | undefined;
+    featured?: boolean | undefined;
+    tags?: string[] | undefined;
+}>;
+export declare const updateShopProductSchema: z.ZodObject<{
+    name: z.ZodOptional<z.ZodString>;
+    sku: z.ZodOptional<z.ZodString>;
+    category: z.ZodOptional<z.ZodEnum<["feed", "health", "equipment", "poultry", "seeds", "tools", "produce"]>>;
+    description: z.ZodOptional<z.ZodString>;
+    price: z.ZodOptional<z.ZodNumber>;
+    compareAtPrice: z.ZodOptional<z.ZodOptional<z.ZodNumber>>;
+    cost: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
+    stock: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
+    lowStockThreshold: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
+    unit: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    imageUrl: z.ZodOptional<z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>>;
+    supplierPlatform: z.ZodOptional<z.ZodDefault<z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>>>;
+    supplierName: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    supplierUrl: z.ZodOptional<z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>>;
+    dropshipped: z.ZodOptional<z.ZodDefault<z.ZodBoolean>>;
+    status: z.ZodOptional<z.ZodDefault<z.ZodEnum<["active", "draft", "archived"]>>>;
+    featured: z.ZodOptional<z.ZodDefault<z.ZodBoolean>>;
+    tags: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+}, "strip", z.ZodTypeAny, {
+    status?: "active" | "draft" | "archived" | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
+    cost?: number | undefined;
+    sku?: string | undefined;
+    category?: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce" | undefined;
+    price?: number | undefined;
+    compareAtPrice?: number | undefined;
+    stock?: number | undefined;
+    lowStockThreshold?: number | undefined;
+    unit?: string | undefined;
+    imageUrl?: string | undefined;
+    supplierPlatform?: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping" | undefined;
+    supplierName?: string | undefined;
+    supplierUrl?: string | undefined;
+    dropshipped?: boolean | undefined;
+    featured?: boolean | undefined;
+    tags?: string[] | undefined;
+}, {
+    status?: "active" | "draft" | "archived" | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
+    cost?: number | undefined;
+    sku?: string | undefined;
+    category?: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce" | undefined;
+    price?: number | undefined;
+    compareAtPrice?: number | undefined;
+    stock?: number | undefined;
+    lowStockThreshold?: number | undefined;
+    unit?: string | undefined;
+    imageUrl?: string | undefined;
+    supplierPlatform?: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping" | undefined;
+    supplierName?: string | undefined;
+    supplierUrl?: string | undefined;
+    dropshipped?: boolean | undefined;
+    featured?: boolean | undefined;
+    tags?: string[] | undefined;
+}>;
+export declare const createShopOrderSchema: z.ZodObject<{
+    items: z.ZodArray<z.ZodObject<{
+        productId: z.ZodString;
+        quantity: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        productId: string;
+        quantity: number;
+    }, {
+        productId: string;
+        quantity: number;
+    }>, "many">;
+    customerName: z.ZodString;
+    customerEmail: z.ZodString;
+    customerPhone: z.ZodString;
+    shippingAddress: z.ZodString;
+    deliveryMethod: z.ZodEnum<["courier", "local_delivery", "pickup", "dropship"]>;
+    paymentMethod: z.ZodEnum<["card", "cash_on_delivery", "bank_transfer"]>;
+    notes: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    items: {
+        productId: string;
+        quantity: number;
+    }[];
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    shippingAddress: string;
+    deliveryMethod: "courier" | "local_delivery" | "pickup" | "dropship";
+    paymentMethod: "bank_transfer" | "card" | "cash_on_delivery";
+    notes?: string | undefined;
+}, {
+    items: {
+        productId: string;
+        quantity: number;
+    }[];
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    shippingAddress: string;
+    deliveryMethod: "courier" | "local_delivery" | "pickup" | "dropship";
+    paymentMethod: "bank_transfer" | "card" | "cash_on_delivery";
+    notes?: string | undefined;
+}>;
+export declare const updateShopOrderSchema: z.ZodObject<{
+    paymentStatus: z.ZodOptional<z.ZodEnum<["paid", "pending", "refunded", "failed"]>>;
+    fulfillmentStatus: z.ZodOptional<z.ZodEnum<["pending", "processing", "packed", "shipped", "delivered", "cancelled", "returned"]>>;
+    carrier: z.ZodOptional<z.ZodString>;
+    trackingNumber: z.ZodOptional<z.ZodString>;
+    notes: z.ZodOptional<z.ZodString>;
+    deliveryMethod: z.ZodOptional<z.ZodEnum<["courier", "local_delivery", "pickup", "dropship"]>>;
+}, "strip", z.ZodTypeAny, {
+    notes?: string | undefined;
+    deliveryMethod?: "courier" | "local_delivery" | "pickup" | "dropship" | undefined;
+    paymentStatus?: "pending" | "failed" | "paid" | "refunded" | undefined;
+    fulfillmentStatus?: "pending" | "cancelled" | "processing" | "packed" | "shipped" | "delivered" | "returned" | undefined;
+    carrier?: string | undefined;
+    trackingNumber?: string | undefined;
+}, {
+    notes?: string | undefined;
+    deliveryMethod?: "courier" | "local_delivery" | "pickup" | "dropship" | undefined;
+    paymentStatus?: "pending" | "failed" | "paid" | "refunded" | undefined;
+    fulfillmentStatus?: "pending" | "cancelled" | "processing" | "packed" | "shipped" | "delivered" | "returned" | undefined;
+    carrier?: string | undefined;
+    trackingNumber?: string | undefined;
+}>;
+export declare const updateShopSupplierSchema: z.ZodObject<{
+    connected: z.ZodOptional<z.ZodBoolean>;
+    defaultMarkup: z.ZodOptional<z.ZodNumber>;
+    productCount: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    connected?: boolean | undefined;
+    defaultMarkup?: number | undefined;
+    productCount?: number | undefined;
+}, {
+    connected?: boolean | undefined;
+    defaultMarkup?: number | undefined;
+    productCount?: number | undefined;
+}>;
 //# sourceMappingURL=validators.d.ts.map

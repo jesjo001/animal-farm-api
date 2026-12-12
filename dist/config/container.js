@@ -17,6 +17,9 @@ const Event_model_1 = __importDefault(require("../models/Event.model"));
 const FeedInventory_model_1 = __importDefault(require("../models/FeedInventory.model"));
 const Notification_model_1 = __importDefault(require("../models/Notification.model"));
 const AuditLog_model_1 = __importDefault(require("../models/AuditLog.model"));
+const ShopProduct_model_1 = __importDefault(require("../models/ShopProduct.model"));
+const ShopOrder_model_1 = __importDefault(require("../models/ShopOrder.model"));
+const ShopSupplier_model_1 = __importDefault(require("../models/ShopSupplier.model"));
 // Register repositories
 tsyringe_1.container.register('TenantRepository', { useValue: new BaseRepository_1.BaseRepository(Tenant_model_1.default) });
 tsyringe_1.container.register('UserRepository', { useValue: new BaseRepository_1.BaseRepository(User_model_1.default) });
@@ -28,5 +31,8 @@ tsyringe_1.container.register('EventRepository', { useValue: new BaseRepository_
 tsyringe_1.container.register('FeedInventoryRepository', { useValue: new BaseRepository_1.BaseRepository(FeedInventory_model_1.default) });
 tsyringe_1.container.register('NotificationRepository', { useValue: new BaseRepository_1.BaseRepository(Notification_model_1.default) });
 tsyringe_1.container.register('AuditLogRepository', { useValue: new BaseRepository_1.BaseRepository(AuditLog_model_1.default) });
+tsyringe_1.container.register('ShopProductRepository', { useValue: new BaseRepository_1.BaseRepository(ShopProduct_model_1.default) });
+tsyringe_1.container.register('ShopOrderRepository', { useValue: new BaseRepository_1.BaseRepository(ShopOrder_model_1.default) });
+tsyringe_1.container.register('ShopSupplierRepository', { useValue: new BaseRepository_1.BaseRepository(ShopSupplier_model_1.default) });
 // Services will be registered automatically via @singleton() decorator
 //# sourceMappingURL=container.js.map

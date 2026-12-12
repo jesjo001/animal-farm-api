@@ -46,6 +46,36 @@ export const getProduct = async (req: Request, res: Response, next: NextFunction
   }
 };
 
+export const getPublicProducts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const products = await shopService.getPublicProducts(req.query);
+
+    res.json({
+      success: true,
+      data: products,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPublicProduct = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const product = await shopService.getPublicProductById(req.params.id);
+
+    res.json({
+      success: true,
+      data: product,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const createProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = createShopProductSchema.parse(req.body);
@@ -166,6 +196,23 @@ export const updateOrder = async (req: Request, res: Response, next: NextFunctio
 export const getSuppliers = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const suppliers = await shopService.getSuppliers();
+
+    res.json({
+      success: true,
+      data: suppliers,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPublicSuppliers = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const suppliers = await shopService.getPublicSuppliers();
 
     res.json({
       success: true,

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import {
   getProducts,
   getProduct,
+  getPublicProducts,
+  getPublicProduct,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -11,6 +13,7 @@ import {
   createOrder,
   updateOrder,
   getSuppliers,
+  getPublicSuppliers,
   updateSupplier,
   syncSupplier,
   getSupplierCatalog,
@@ -21,7 +24,12 @@ import { tenantContext } from '../middlewares/tenantContext.middleware';
 
 const router = Router();
 
-// All shop routes require authentication and tenant context
+// Public storefront: visitors can browse active listings and suppliers without an account.
+router.get('/storefront/products', getPublicProducts);
+router.get('/storefront/products/:id', getPublicProduct);
+router.get('/storefront/suppliers', getPublicSuppliers);
+
+// All other shop routes require authentication and tenant context
 router.use(authenticate);
 router.use(tenantContext);
 

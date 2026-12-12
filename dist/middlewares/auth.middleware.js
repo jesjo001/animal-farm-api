@@ -17,7 +17,6 @@ const authenticate = async (req, res, next) => {
         if (!user || !user.isActive) {
             throw new errors_1.UnauthorizedError('Invalid token');
         }
-        console.log('Authenticated user:', user);
         req.user = user;
         req.tenantId = user.tenantId.toString();
         next();

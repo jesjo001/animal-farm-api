@@ -17,7 +17,14 @@ const app = (0, express_1.default)();
 // Security middleware
 app.use((0, helmet_1.default)());
 app.use((0, cors_1.default)({
-    origin: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:5178', 'http://localhost:8081'],
+    origin: process.env.ALLOWED_ORIGINS?.split(',') || [
+        'http://localhost:3000',
+        'http://localhost:5173',
+        'http://localhost:5178',
+        'http://localhost:8080',
+        'http://localhost:8081',
+        'http://127.0.0.1:8080',
+    ],
     credentials: true,
 }));
 // Rate limiting

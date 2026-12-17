@@ -27,6 +27,8 @@ router.patch('/orders/:id', (0, auth_middleware_1.authorize)('superadmin', 'tena
 // Dropshipping suppliers
 router.get('/suppliers', shop_controller_1.getSuppliers);
 router.get('/suppliers/catalog', (0, auth_middleware_1.authorize)('superadmin'), shop_controller_1.getSupplierCatalog);
+router.post('/suppliers/import/preview', (0, auth_middleware_1.authorize)('superadmin'), shop_controller_1.previewDropshipImport);
+router.post('/suppliers/import', (0, auth_middleware_1.authorize)('superadmin'), shop_controller_1.importDropshipProducts);
 router.patch('/suppliers/:id', (0, auth_middleware_1.authorize)('superadmin'), shop_controller_1.updateSupplier);
 router.post('/suppliers/:id/sync', (0, auth_middleware_1.authorize)('superadmin'), shop_controller_1.syncSupplier);
 // Console overview

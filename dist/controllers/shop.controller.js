@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getOverviewStats = exports.getSupplierCatalog = exports.syncSupplier = exports.updateSupplier = exports.getPublicSuppliers = exports.getSuppliers = exports.updateOrder = exports.createOrder = exports.getOrder = exports.getOrders = exports.duplicateProduct = exports.deleteProduct = exports.updateProduct = exports.createProduct = exports.getPublicProduct = exports.getPublicProducts = exports.getProduct = exports.getProducts = void 0;
+exports.getOverviewStats = exports.importDropshipProducts = exports.previewDropshipImport = exports.getSupplierCatalog = exports.syncSupplier = exports.updateSupplier = exports.getPublicSuppliers = exports.getSuppliers = exports.updateOrder = exports.createOrder = exports.getOrder = exports.getOrders = exports.duplicateProduct = exports.deleteProduct = exports.updateProduct = exports.createProduct = exports.getPublicProduct = exports.getPublicProducts = exports.getProduct = exports.getProducts = void 0;
 const tsyringe_1 = require("tsyringe");
 const shop_service_1 = require("../services/shop.service");
 const validators_1 = require("../utils/validators");
@@ -247,6 +247,35 @@ const getSupplierCatalog = async (req, res, next) => {
     }
 };
 exports.getSupplierCatalog = getSupplierCatalog;
+const previewDropshipImport = async (req, res, next) => {
+    try {
+        const { platform, url } = validators_1.previewDropshipProductSchema.parse(req.body);
+        const item = await shopService.previewDropshipProduct(platform, url);
+        res.json({
+            success: true,
+            data: item,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.previewDropshipImport = previewDropshipImport;
+const importDropshipProducts = async (req, res, next) => {
+    try {
+        const { products } = validators_1.importShopProductsSchema.parse(req.body);
+        const created = await shopService.importProducts(products, getActor(req));
+        res.status(201).json({
+            success: true,
+            message: `${created.length} product${created.length === 1 ? '' : 's'} imported successfully`,
+            data: created,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.importDropshipProducts = importDropshipProducts;
 // --------------------------------------------------------------------- stats
 const getOverviewStats = async (req, res, next) => {
     try {

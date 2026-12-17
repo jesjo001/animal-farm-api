@@ -97,6 +97,175 @@ let ShopService = class ShopService {
             cost: 0,
         };
     }
+    async importProducts(drafts, actor) {
+        const skus = drafts.map((draft) => String(draft.sku).trim().toUpperCase());
+        if (new Set(skus).size !== skus.length) {
+            throw new errors_1.ConflictError('The import contains duplicate SKUs');
+        }
+        const existing = await this.productRepository.find({ sku: { $in: skus } });
+        if (existing.length > 0) {
+            throw new errors_1.ConflictError(`A product with SKU ${existing[0].sku} already exists. Refresh the catalog and try again.`);
+        }
+        const created = [];
+        for (const draft of drafts) {
+            created.push(await this.createProduct(draft, actor));
+        }
+        return created;
+    }
+    async previewDropshipProduct(platform, url) {
+        const target = this.parseSupplierUrl(platform, url);
+        const item = shopSeedData_1.dropshipCatalog.find((entry) => {
+            if (entry.platform !== platform)
+                return false;
+            try {
+                return new URL(entry.supplierUrl).pathname === target.pathname;
+            }
+            catch {
+                return false;
+            }
+        });
+        if (item)
+            return item;
+        const metadata = await this.fetchSupplierMetadata(platform, target);
+        if (metadata)
+            return metadata;
+        throw new errors_1.NotFoundError('We could not read that supplier page. Paste a catalog demo link or add the product manually.');
+    }
+    supplierDomains(platform) {
+        const allowed = {
+            aliexpress: ['aliexpress.com', 'aliexpress.us'],
+            alibaba: ['alibaba.com'],
+            cjdropshipping: ['cjdropshipping.com'],
+        };
+        return allowed[platform] ?? [];
+    }
+    parseSupplierUrl(platform, rawUrl) {
+        let target;
+        try {
+            target = new URL(rawUrl);
+        }
+        catch {
+            throw new errors_1.BadRequestError('Invalid product URL');
+        }
+        if (target.protocol !== 'https:') {
+            throw new errors_1.BadRequestError('Supplier links must use HTTPS');
+        }
+        const domains = this.supplierDomains(platform);
+        if (domains.length === 0) {
+            throw new errors_1.BadRequestError('This supplier does not support link imports');
+        }
+        const host = target.hostname.toLowerCase().replace(/^www\./, '');
+        const allowed = domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
+        if (!allowed) {
+            throw new errors_1.BadRequestError(`Paste a valid ${platform} product link`);
+        }
+        return target;
+    }
+    async fetchSupplierMetadata(platform, target) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetch(target.toString(), {
+                redirect: 'follow',
+                signal: controller.signal,
+                headers: {
+                    Accept: 'text/html,application/xhtml+xml',
+                    'User-Agent': 'Mozilla/5.0 (compatible; FarmFlowCatalogBot/1.0; +https://farmflow.app)',
+                },
+            });
+            if (!response.ok)
+                return null;
+            const finalUrl = new URL(response.url || target.toString());
+            const finalHost = finalUrl.hostname.toLowerCase().replace(/^www\./, '');
+            const domains = this.supplierDomains(platform);
+            if (!domains.some((domain) => finalHost === domain || finalHost.endsWith(`.${domain}`))) {
+                return null;
+            }
+            const html = (await response.text()).slice(0, 750000);
+            const title = this.extractMeta(html, ['og:title', 'twitter:title']) || this.extractTitle(html);
+            if (!title)
+                return null;
+            const description = this.extractMeta(html, ['og:description', 'description', 'twitter:description']) || '';
+            const imageUrl = this.extractMeta(html, ['og:image', 'twitter:image']);
+            const priceText = this.extractMeta(html, ['product:price:amount', 'og:price:amount']);
+            const parsedPrice = priceText ? Number(priceText.replace(/[^0-9.]/g, '')) : 0;
+            const cost = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+            let resolvedImage;
+            if (imageUrl) {
+                try {
+                    resolvedImage = new URL(imageUrl, finalUrl).toString();
+                }
+                catch {
+                    resolvedImage = undefined;
+                }
+            }
+            return {
+                id: `url-${Date.now().toString(36)}`,
+                platform,
+                name: this.decodeHtml(title).slice(0, 140),
+                category: this.inferCategory(title, description),
+                description: this.decodeHtml(description).slice(0, 500) ||
+                    `Imported from ${platform}. Review supplier details before publishing.`,
+                cost,
+                suggestedPrice: cost,
+                unit: 'unit',
+                stock: 0,
+                supplierName: `${platform} supplier`,
+                supplierUrl: target.toString(),
+                imageUrl: resolvedImage,
+            };
+        }
+        catch {
+            return null;
+        }
+        finally {
+            clearTimeout(timeout);
+        }
+    }
+    extractMeta(html, keys) {
+        for (const key of keys) {
+            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const patterns = [
+                new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`, 'i'),
+                new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`, 'i'),
+            ];
+            for (const pattern of patterns) {
+                const match = html.match(pattern);
+                if (match?.[1])
+                    return match[1];
+            }
+        }
+        return undefined;
+    }
+    extractTitle(html) {
+        const match = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+        return match?.[1]?.trim();
+    }
+    decodeHtml(value) {
+        return value
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;|&apos;/g, "'")
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .trim();
+    }
+    inferCategory(name, description) {
+        const text = `${name} ${description}`.toLowerCase();
+        if (/incubator|chicken|poultry|coop|egg|chick/.test(text))
+            return 'poultry';
+        if (/feed|nutrition|forage/.test(text))
+            return 'feed';
+        if (/health|medicine|supplement|vitamin|vaccine/.test(text))
+            return 'health';
+        if (/seed|seedling|plant|garden/.test(text))
+            return 'seeds';
+        if (/produce|fruit|vegetable/.test(text))
+            return 'produce';
+        if (/tool|machine|equipment|device|kit/.test(text))
+            return 'equipment';
+        return 'tools';
+    }
     async createProduct(data, actor) {
         const sku = String(data.sku).trim().toUpperCase();
         const existing = await this.productRepository.findOne({ sku });

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateShopSupplierSchema = exports.updateShopOrderSchema = exports.createShopOrderSchema = exports.updateShopProductSchema = exports.createShopProductSchema = exports.resetPasswordSchema = exports.changePasswordSchema = exports.registerSchema = exports.loginSchema = exports.createLocationSchema = exports.createEventSchema = exports.createProductionSchema = exports.createAnimalSchema = void 0;
+exports.previewDropshipProductSchema = exports.importShopProductsSchema = exports.updateShopSupplierSchema = exports.updateShopOrderSchema = exports.createShopOrderSchema = exports.updateShopProductSchema = exports.createShopProductSchema = exports.resetPasswordSchema = exports.changePasswordSchema = exports.registerSchema = exports.loginSchema = exports.createLocationSchema = exports.createEventSchema = exports.createProductionSchema = exports.createAnimalSchema = void 0;
 const zod_1 = require("zod");
 // Animal validation schemas
 exports.createAnimalSchema = zod_1.z.object({
@@ -130,5 +130,14 @@ exports.updateShopSupplierSchema = zod_1.z.object({
     connected: zod_1.z.boolean().optional(),
     defaultMarkup: zod_1.z.number().min(0).max(300).optional(),
     productCount: zod_1.z.number().int().min(0).optional(),
+});
+exports.importShopProductsSchema = zod_1.z.object({
+    products: zod_1.z
+        .array(exports.createShopProductSchema)
+        .min(1, 'Select at least one product to import'),
+});
+exports.previewDropshipProductSchema = zod_1.z.object({
+    platform: shopSupplierPlatformEnum,
+    url: zod_1.z.string().url('Paste a valid product URL'),
 });
 //# sourceMappingURL=validators.js.map

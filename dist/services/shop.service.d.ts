@@ -19,6 +19,15 @@ export declare class ShopService {
     getProductById(id: string): Promise<IShopProduct>;
     getPublicProducts(query: Record<string, any>): Promise<any[]>;
     getPublicProductById(id: string): Promise<any>;
+    importProducts(drafts: Record<string, any>[], actor: ShopActor): Promise<IShopProduct[]>;
+    previewDropshipProduct(platform: string, url: string): Promise<any>;
+    private supplierDomains;
+    private parseSupplierUrl;
+    private fetchSupplierMetadata;
+    private extractMeta;
+    private extractTitle;
+    private decodeHtml;
+    private inferCategory;
     createProduct(data: Record<string, any>, actor: ShopActor): Promise<IShopProduct>;
     updateProduct(id: string, data: Record<string, any>, actor: ShopActor): Promise<IShopProduct>;
     deleteProduct(id: string, actor: ShopActor): Promise<void>;

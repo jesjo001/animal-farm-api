@@ -355,4 +355,116 @@ export declare const updateShopSupplierSchema: z.ZodObject<{
     defaultMarkup?: number | undefined;
     productCount?: number | undefined;
 }>;
+export declare const importShopProductsSchema: z.ZodObject<{
+    products: z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        sku: z.ZodString;
+        category: z.ZodEnum<["feed", "health", "equipment", "poultry", "seeds", "tools", "produce"]>;
+        description: z.ZodString;
+        price: z.ZodNumber;
+        compareAtPrice: z.ZodOptional<z.ZodNumber>;
+        cost: z.ZodDefault<z.ZodNumber>;
+        stock: z.ZodDefault<z.ZodNumber>;
+        lowStockThreshold: z.ZodDefault<z.ZodNumber>;
+        unit: z.ZodDefault<z.ZodString>;
+        imageUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+        supplierPlatform: z.ZodDefault<z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>>;
+        supplierName: z.ZodDefault<z.ZodString>;
+        supplierUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+        dropshipped: z.ZodDefault<z.ZodBoolean>;
+        status: z.ZodDefault<z.ZodEnum<["active", "draft", "archived"]>>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        status: "active" | "draft" | "archived";
+        name: string;
+        description: string;
+        cost: number;
+        sku: string;
+        category: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce";
+        price: number;
+        stock: number;
+        lowStockThreshold: number;
+        unit: string;
+        supplierPlatform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+        supplierName: string;
+        dropshipped: boolean;
+        featured: boolean;
+        tags: string[];
+        compareAtPrice?: number | undefined;
+        imageUrl?: string | undefined;
+        supplierUrl?: string | undefined;
+    }, {
+        name: string;
+        description: string;
+        sku: string;
+        category: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce";
+        price: number;
+        status?: "active" | "draft" | "archived" | undefined;
+        cost?: number | undefined;
+        compareAtPrice?: number | undefined;
+        stock?: number | undefined;
+        lowStockThreshold?: number | undefined;
+        unit?: string | undefined;
+        imageUrl?: string | undefined;
+        supplierPlatform?: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping" | undefined;
+        supplierName?: string | undefined;
+        supplierUrl?: string | undefined;
+        dropshipped?: boolean | undefined;
+        featured?: boolean | undefined;
+        tags?: string[] | undefined;
+    }>, "many">;
+}, "strip", z.ZodTypeAny, {
+    products: {
+        status: "active" | "draft" | "archived";
+        name: string;
+        description: string;
+        cost: number;
+        sku: string;
+        category: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce";
+        price: number;
+        stock: number;
+        lowStockThreshold: number;
+        unit: string;
+        supplierPlatform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+        supplierName: string;
+        dropshipped: boolean;
+        featured: boolean;
+        tags: string[];
+        compareAtPrice?: number | undefined;
+        imageUrl?: string | undefined;
+        supplierUrl?: string | undefined;
+    }[];
+}, {
+    products: {
+        name: string;
+        description: string;
+        sku: string;
+        category: "feed" | "health" | "equipment" | "poultry" | "seeds" | "tools" | "produce";
+        price: number;
+        status?: "active" | "draft" | "archived" | undefined;
+        cost?: number | undefined;
+        compareAtPrice?: number | undefined;
+        stock?: number | undefined;
+        lowStockThreshold?: number | undefined;
+        unit?: string | undefined;
+        imageUrl?: string | undefined;
+        supplierPlatform?: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping" | undefined;
+        supplierName?: string | undefined;
+        supplierUrl?: string | undefined;
+        dropshipped?: boolean | undefined;
+        featured?: boolean | undefined;
+        tags?: string[] | undefined;
+    }[];
+}>;
+export declare const previewDropshipProductSchema: z.ZodObject<{
+    platform: z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>;
+    url: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    platform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+    url: string;
+}, {
+    platform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+    url: string;
+}>;
 //# sourceMappingURL=validators.d.ts.map

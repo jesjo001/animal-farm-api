@@ -145,3 +145,14 @@ export const updateShopSupplierSchema = z.object({
   defaultMarkup: z.number().min(0).max(300).optional(),
   productCount: z.number().int().min(0).optional(),
 });
+
+export const importShopProductsSchema = z.object({
+  products: z
+    .array(createShopProductSchema)
+    .min(1, 'Select at least one product to import'),
+});
+
+export const previewDropshipProductSchema = z.object({
+  platform: shopSupplierPlatformEnum,
+  url: z.string().url('Paste a valid product URL'),
+});

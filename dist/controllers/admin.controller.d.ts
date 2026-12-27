@@ -1,0 +1,24 @@
+import { Request, Response, NextFunction } from 'express';
+export declare const getAdminStats: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getAllUsers: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const updateUserRole: (req: Request, res: Response, next: NextFunction) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const toggleUserActive: (req: Request, res: Response, next: NextFunction) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const getAllTenants: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const updateTenantPlan: (req: Request, res: Response, next: NextFunction) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const getEmailTemplates: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const previewEmailTemplate: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const sendEmailToUsers: (req: Request, res: Response, next: NextFunction) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const getBlogPosts: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getBlogPost: (req: Request, res: Response, next: NextFunction) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const createBlogPost: (req: Request, res: Response, next: Function) => Promise<void>;
+export declare const updateBlogPost: (req: Request, res: Response, next: Function) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const deleteBlogPost: (req: Request, res: Response, next: Function) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const generateBlogPost: (req: Request, res: Response, next: Function) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const generateBulkBlogPosts: (req: Request, res: Response, next: Function) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const getBlogSchedules: (req: Request, res: Response, next: Function) => Promise<void>;
+export declare const createBlogSchedule: (req: Request, res: Response, next: Function) => Promise<void>;
+export declare const deleteBlogSchedule: (req: Request, res: Response, next: Function) => Promise<void>;
+export declare const toggleBlogSchedule: (req: Request, res: Response, next: Function) => Promise<Response<any, Record<string, any>> | undefined>;
+export declare const getBlogStats: (req: Request, res: Response, next: Function) => Promise<void>;
+export declare const processBlogSchedules: () => Promise<void>;
+//# sourceMappingURL=admin.controller.d.ts.map

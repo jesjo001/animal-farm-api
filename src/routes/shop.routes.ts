@@ -17,6 +17,8 @@ import {
   updateSupplier,
   syncSupplier,
   getSupplierCatalog,
+  previewDropshipImport,
+  importDropshipProducts,
   getOverviewStats,
 } from '../controllers/shop.controller';
 import { authenticate, authorize } from '../middlewares/auth.middleware';
@@ -54,6 +56,8 @@ router.patch(
 // Dropshipping suppliers
 router.get('/suppliers', getSuppliers);
 router.get('/suppliers/catalog', authorize('superadmin'), getSupplierCatalog);
+router.post('/suppliers/import/preview', authorize('superadmin'), previewDropshipImport);
+router.post('/suppliers/import', authorize('superadmin'), importDropshipProducts);
 router.patch('/suppliers/:id', authorize('superadmin'), updateSupplier);
 router.post('/suppliers/:id/sync', authorize('superadmin'), syncSupplier);
 

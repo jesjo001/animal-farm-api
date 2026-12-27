@@ -20,6 +20,13 @@ export const errorHandler = (
     message = `Validation failed: ${error.errors
       .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
       .join(', ')}`;
+  } else if ((error as any)?.code === 11000) {
+    statusCode = 409;
+    const duplicateField = Object.keys((error as any).keyPattern ?? {})[0];
+    message =
+      duplicateField === 'sku'
+        ? 'A product with this SKU already exists'
+        : 'A record with these details already exists';
   }
 
   // Log error

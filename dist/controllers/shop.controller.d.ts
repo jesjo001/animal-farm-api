@@ -16,5 +16,7 @@ export declare const getPublicSuppliers: (_req: Request, res: Response, next: Ne
 export declare const updateSupplier: (req: Request, res: Response, next: NextFunction) => Promise<void>;
 export declare const syncSupplier: (req: Request, res: Response, next: NextFunction) => Promise<void>;
 export declare const getSupplierCatalog: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const previewDropshipImport: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const importDropshipProducts: (req: Request, res: Response, next: NextFunction) => Promise<void>;
 export declare const getOverviewStats: (req: Request, res: Response, next: NextFunction) => Promise<void>;
 //# sourceMappingURL=shop.controller.d.ts.map

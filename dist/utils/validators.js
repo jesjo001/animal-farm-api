@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateShopSupplierSchema = exports.updateShopOrderSchema = exports.createShopOrderSchema = exports.updateShopProductSchema = exports.createShopProductSchema = exports.resetPasswordSchema = exports.changePasswordSchema = exports.registerSchema = exports.loginSchema = exports.createLocationSchema = exports.createEventSchema = exports.createProductionSchema = exports.createAnimalSchema = void 0;
+exports.previewDropshipProductSchema = exports.importShopProductsSchema = exports.updateShopSupplierSchema = exports.updateShopOrderSchema = exports.createShopOrderSchema = exports.updateShopProductSchema = exports.createShopProductSchema = exports.resetPasswordSchema = exports.changePasswordSchema = exports.registerSchema = exports.loginSchema = exports.createLocationSchema = exports.createEventSchema = exports.createProductionSchema = exports.createAnimalSchema = void 0;
 const zod_1 = require("zod");
 // Animal validation schemas
 exports.createAnimalSchema = zod_1.z.object({
@@ -80,6 +80,15 @@ const shopSupplierPlatformEnum = zod_1.z.enum([
     'alibaba',
     'cjdropshipping',
 ]);
+const dropshipSupplierPlatformEnum = zod_1.z.enum(['aliexpress', 'alibaba', 'cjdropshipping']);
+const httpUrlSchema = zod_1.z
+    .string()
+    .url('Enter a valid URL')
+    .refine((value) => /^https?:\/\//i.test(value), 'Only HTTP(S) URLs are allowed');
+const httpsUrlSchema = zod_1.z
+    .string()
+    .url('Paste a valid product URL')
+    .refine((value) => value.startsWith('https://'), 'Supplier links must use HTTPS');
 exports.createShopProductSchema = zod_1.z.object({
     name: zod_1.z.string().min(1, 'Name is required'),
     sku: zod_1.z.string().min(1, 'SKU is required'),
@@ -91,10 +100,10 @@ exports.createShopProductSchema = zod_1.z.object({
     stock: zod_1.z.number().int().min(0).default(0),
     lowStockThreshold: zod_1.z.number().int().min(0).default(10),
     unit: zod_1.z.string().min(1).default('unit'),
-    imageUrl: zod_1.z.string().url().optional().or(zod_1.z.literal('')),
+    imageUrl: httpUrlSchema.optional().or(zod_1.z.literal('')),
     supplierPlatform: shopSupplierPlatformEnum.default('farmflow'),
     supplierName: zod_1.z.string().min(1).default('FarmFlow Supply Co.'),
-    supplierUrl: zod_1.z.string().url().optional().or(zod_1.z.literal('')),
+    supplierUrl: httpUrlSchema.optional().or(zod_1.z.literal('')),
     dropshipped: zod_1.z.boolean().default(false),
     status: zod_1.z.enum(['active', 'draft', 'archived']).default('active'),
     featured: zod_1.z.boolean().default(false),
@@ -130,5 +139,14 @@ exports.updateShopSupplierSchema = zod_1.z.object({
     connected: zod_1.z.boolean().optional(),
     defaultMarkup: zod_1.z.number().min(0).max(300).optional(),
     productCount: zod_1.z.number().int().min(0).optional(),
+});
+exports.importShopProductsSchema = zod_1.z.object({
+    products: zod_1.z
+        .array(exports.createShopProductSchema)
+        .min(1, 'Select at least one product to import'),
+});
+exports.previewDropshipProductSchema = zod_1.z.object({
+    platform: dropshipSupplierPlatformEnum,
+    url: httpsUrlSchema,
 });
 //# sourceMappingURL=validators.js.map

@@ -4,6 +4,8 @@ import { ShopService } from '../services/shop.service';
 import {
   createShopOrderSchema,
   createShopProductSchema,
+  importShopProductsSchema,
+  previewDropshipProductSchema,
   updateShopOrderSchema,
   updateShopProductSchema,
   updateShopSupplierSchema,
@@ -261,6 +263,43 @@ export const getSupplierCatalog = async (req: Request, res: Response, next: Next
     res.json({
       success: true,
       data: catalog,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const previewDropshipImport = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { platform, url } = previewDropshipProductSchema.parse(req.body);
+    const item = await shopService.previewDropshipProduct(platform, url);
+
+    res.json({
+      success: true,
+      data: item,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const importDropshipProducts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { products } = importShopProductsSchema.parse(req.body);
+    const created = await shopService.importProducts(products, getActor(req));
+
+    res.status(201).json({
+      success: true,
+      message: `${created.length} product${created.length === 1 ? '' : 's'} imported successfully`,
+      data: created,
     });
   } catch (error) {
     next(error);

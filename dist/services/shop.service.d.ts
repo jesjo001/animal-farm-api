@@ -20,10 +20,14 @@ export declare class ShopService {
     getPublicProducts(query: Record<string, any>): Promise<any[]>;
     getPublicProductById(id: string): Promise<any>;
     importProducts(drafts: Record<string, any>[], actor: ShopActor): Promise<IShopProduct[]>;
+    private normalizeSupplierUrl;
     previewDropshipProduct(platform: string, url: string): Promise<any>;
     private supplierDomains;
     private parseSupplierUrl;
     private fetchSupplierMetadata;
+    private readHtml;
+    private resolveImageUrl;
+    private parsePrice;
     private extractMeta;
     private extractTitle;
     private decodeHtml;

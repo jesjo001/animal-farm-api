@@ -172,10 +172,10 @@ export declare const createShopProductSchema: z.ZodObject<{
     stock: z.ZodDefault<z.ZodNumber>;
     lowStockThreshold: z.ZodDefault<z.ZodNumber>;
     unit: z.ZodDefault<z.ZodString>;
-    imageUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+    imageUrl: z.ZodUnion<[z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>, z.ZodLiteral<"">]>;
     supplierPlatform: z.ZodDefault<z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>>;
     supplierName: z.ZodDefault<z.ZodString>;
-    supplierUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+    supplierUrl: z.ZodUnion<[z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>, z.ZodLiteral<"">]>;
     dropshipped: z.ZodDefault<z.ZodBoolean>;
     status: z.ZodDefault<z.ZodEnum<["active", "draft", "archived"]>>;
     featured: z.ZodDefault<z.ZodBoolean>;
@@ -230,10 +230,10 @@ export declare const updateShopProductSchema: z.ZodObject<{
     stock: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
     lowStockThreshold: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
     unit: z.ZodOptional<z.ZodDefault<z.ZodString>>;
-    imageUrl: z.ZodOptional<z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>>;
+    imageUrl: z.ZodOptional<z.ZodUnion<[z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>, z.ZodLiteral<"">]>>;
     supplierPlatform: z.ZodOptional<z.ZodDefault<z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>>>;
     supplierName: z.ZodOptional<z.ZodDefault<z.ZodString>>;
-    supplierUrl: z.ZodOptional<z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>>;
+    supplierUrl: z.ZodOptional<z.ZodUnion<[z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>, z.ZodLiteral<"">]>>;
     dropshipped: z.ZodOptional<z.ZodDefault<z.ZodBoolean>>;
     status: z.ZodOptional<z.ZodDefault<z.ZodEnum<["active", "draft", "archived"]>>>;
     featured: z.ZodOptional<z.ZodDefault<z.ZodBoolean>>;
@@ -367,10 +367,10 @@ export declare const importShopProductsSchema: z.ZodObject<{
         stock: z.ZodDefault<z.ZodNumber>;
         lowStockThreshold: z.ZodDefault<z.ZodNumber>;
         unit: z.ZodDefault<z.ZodString>;
-        imageUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+        imageUrl: z.ZodUnion<[z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>, z.ZodLiteral<"">]>;
         supplierPlatform: z.ZodDefault<z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>>;
         supplierName: z.ZodDefault<z.ZodString>;
-        supplierUrl: z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>;
+        supplierUrl: z.ZodUnion<[z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>, z.ZodLiteral<"">]>;
         dropshipped: z.ZodDefault<z.ZodBoolean>;
         status: z.ZodDefault<z.ZodEnum<["active", "draft", "archived"]>>;
         featured: z.ZodDefault<z.ZodBoolean>;
@@ -458,13 +458,13 @@ export declare const importShopProductsSchema: z.ZodObject<{
     }[];
 }>;
 export declare const previewDropshipProductSchema: z.ZodObject<{
-    platform: z.ZodEnum<["farmflow", "local", "aliexpress", "alibaba", "cjdropshipping"]>;
-    url: z.ZodString;
+    platform: z.ZodEnum<["aliexpress", "alibaba", "cjdropshipping"]>;
+    url: z.ZodEffects<z.ZodString, string, string>;
 }, "strip", z.ZodTypeAny, {
-    platform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+    platform: "aliexpress" | "alibaba" | "cjdropshipping";
     url: string;
 }, {
-    platform: "farmflow" | "local" | "aliexpress" | "alibaba" | "cjdropshipping";
+    platform: "aliexpress" | "alibaba" | "cjdropshipping";
     url: string;
 }>;
 //# sourceMappingURL=validators.d.ts.map

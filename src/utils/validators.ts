@@ -88,6 +88,18 @@ const shopSupplierPlatformEnum = z.enum([
   'cjdropshipping',
 ]);
 
+const dropshipSupplierPlatformEnum = z.enum(['aliexpress', 'alibaba', 'cjdropshipping']);
+
+const httpUrlSchema = z
+  .string()
+  .url('Enter a valid URL')
+  .refine((value) => /^https?:\/\//i.test(value), 'Only HTTP(S) URLs are allowed');
+
+const httpsUrlSchema = z
+  .string()
+  .url('Paste a valid product URL')
+  .refine((value) => value.startsWith('https://'), 'Supplier links must use HTTPS');
+
 export const createShopProductSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   sku: z.string().min(1, 'SKU is required'),
@@ -99,10 +111,10 @@ export const createShopProductSchema = z.object({
   stock: z.number().int().min(0).default(0),
   lowStockThreshold: z.number().int().min(0).default(10),
   unit: z.string().min(1).default('unit'),
-  imageUrl: z.string().url().optional().or(z.literal('')),
+  imageUrl: httpUrlSchema.optional().or(z.literal('')),
   supplierPlatform: shopSupplierPlatformEnum.default('farmflow'),
   supplierName: z.string().min(1).default('FarmFlow Supply Co.'),
-  supplierUrl: z.string().url().optional().or(z.literal('')),
+  supplierUrl: httpUrlSchema.optional().or(z.literal('')),
   dropshipped: z.boolean().default(false),
   status: z.enum(['active', 'draft', 'archived']).default('active'),
   featured: z.boolean().default(false),
@@ -153,6 +165,6 @@ export const importShopProductsSchema = z.object({
 });
 
 export const previewDropshipProductSchema = z.object({
-  platform: shopSupplierPlatformEnum,
-  url: z.string().url('Paste a valid product URL'),
+  platform: dropshipSupplierPlatformEnum,
+  url: httpsUrlSchema,
 });

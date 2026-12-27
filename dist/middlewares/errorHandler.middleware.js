@@ -20,6 +20,14 @@ const errorHandler = (error, req, res, next) => {
             .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
             .join(', ')}`;
     }
+    else if (error?.code === 11000) {
+        statusCode = 409;
+        const duplicateField = Object.keys(error.keyPattern ?? {})[0];
+        message =
+            duplicateField === 'sku'
+                ? 'A product with this SKU already exists'
+                : 'A record with these details already exists';
+    }
     // Log error
     logger_1.default.error({
         message: error.message,

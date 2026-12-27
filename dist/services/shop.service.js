@@ -106,11 +106,51 @@ let ShopService = class ShopService {
         if (existing.length > 0) {
             throw new errors_1.ConflictError(`A product with SKU ${existing[0].sku} already exists. Refresh the catalog and try again.`);
         }
-        const created = [];
-        for (const draft of drafts) {
-            created.push(await this.createProduct(draft, actor));
+        // Catalog and link imports generate fresh SKUs on the client, so also check
+        // supplier links to prevent importing the same dropship product twice.
+        const supplierUrls = drafts
+            .filter((draft) => draft.dropshipped && draft.supplierUrl)
+            .map((draft) => this.normalizeSupplierUrl(String(draft.supplierUrl)));
+        if (new Set(supplierUrls).size !== supplierUrls.length) {
+            throw new errors_1.ConflictError('The import contains duplicate supplier links');
         }
-        return created;
+        if (supplierUrls.length > 0) {
+            const existingLinks = await this.productRepository.find({
+                supplierUrl: { $in: supplierUrls },
+            });
+            if (existingLinks.length > 0) {
+                throw new errors_1.ConflictError('A product from that supplier link already exists. Refresh the catalog and try again.');
+            }
+        }
+        const created = [];
+        try {
+            for (const draft of drafts) {
+                created.push(await this.createProduct(draft, actor));
+            }
+            return created;
+        }
+        catch (error) {
+            // Avoid leaving a half-imported catalog when a later write fails.
+            await Promise.allSettled(created.map(async (product) => {
+                await this.productRepository.deleteById(product._id.toString());
+                await this.auditService.logActivity(actor.tenantId, actor.userId, 'delete', 'shop_product', product._id.toString(), product.toObject());
+            }));
+            throw error;
+        }
+    }
+    normalizeSupplierUrl(rawUrl) {
+        try {
+            const parsed = new URL(rawUrl.trim());
+            parsed.hostname = parsed.hostname.toLowerCase();
+            parsed.hash = '';
+            if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+                parsed.pathname = parsed.pathname.slice(0, -1);
+            }
+            return parsed.toString();
+        }
+        catch {
+            return rawUrl.trim();
+        }
     }
     async previewDropshipProduct(platform, url) {
         const target = this.parseSupplierUrl(platform, url);
@@ -150,6 +190,9 @@ let ShopService = class ShopService {
         if (target.protocol !== 'https:') {
             throw new errors_1.BadRequestError('Supplier links must use HTTPS');
         }
+        if (target.username || target.password || (target.port && target.port !== '443')) {
+            throw new errors_1.BadRequestError('Invalid product URL');
+        }
         const domains = this.supplierDomains(platform);
         if (domains.length === 0) {
             throw new errors_1.BadRequestError('This supplier does not support link imports');
@@ -181,24 +224,18 @@ let ShopService = class ShopService {
             if (!domains.some((domain) => finalHost === domain || finalHost.endsWith(`.${domain}`))) {
                 return null;
             }
-            const html = (await response.text()).slice(0, 750000);
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType && !/text\/html|application\/xhtml\+xml/i.test(contentType)) {
+                return null;
+            }
+            const html = await this.readHtml(response);
             const title = this.extractMeta(html, ['og:title', 'twitter:title']) || this.extractTitle(html);
             if (!title)
                 return null;
             const description = this.extractMeta(html, ['og:description', 'description', 'twitter:description']) || '';
             const imageUrl = this.extractMeta(html, ['og:image', 'twitter:image']);
             const priceText = this.extractMeta(html, ['product:price:amount', 'og:price:amount']);
-            const parsedPrice = priceText ? Number(priceText.replace(/[^0-9.]/g, '')) : 0;
-            const cost = Number.isFinite(parsedPrice) ? parsedPrice : 0;
-            let resolvedImage;
-            if (imageUrl) {
-                try {
-                    resolvedImage = new URL(imageUrl, finalUrl).toString();
-                }
-                catch {
-                    resolvedImage = undefined;
-                }
-            }
+            const cost = this.parsePrice(priceText);
             return {
                 id: `url-${Date.now().toString(36)}`,
                 platform,
@@ -212,7 +249,7 @@ let ShopService = class ShopService {
                 stock: 0,
                 supplierName: `${platform} supplier`,
                 supplierUrl: target.toString(),
-                imageUrl: resolvedImage,
+                imageUrl: this.resolveImageUrl(imageUrl, finalUrl),
             };
         }
         catch {
@@ -221,6 +258,64 @@ let ShopService = class ShopService {
         finally {
             clearTimeout(timeout);
         }
+    }
+    async readHtml(response) {
+        const MAX_HTML_BYTES = 750000;
+        if (!response.body) {
+            return (await response.text()).slice(0, MAX_HTML_BYTES);
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let html = '';
+        let bytes = 0;
+        try {
+            while (bytes < MAX_HTML_BYTES) {
+                const { done, value } = await reader.read();
+                if (done)
+                    break;
+                bytes += value.byteLength;
+                html += decoder.decode(value, { stream: true });
+            }
+        }
+        finally {
+            await reader.cancel().catch(() => undefined);
+        }
+        return html.slice(0, MAX_HTML_BYTES);
+    }
+    resolveImageUrl(rawUrl, base) {
+        if (!rawUrl)
+            return undefined;
+        try {
+            const resolved = new URL(rawUrl.trim(), base);
+            return resolved.protocol === 'http:' || resolved.protocol === 'https:'
+                ? resolved.toString()
+                : undefined;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    parsePrice(rawText) {
+        if (!rawText)
+            return 0;
+        const match = rawText.match(/\d+(?:[.,]\d+)*/);
+        if (!match)
+            return 0;
+        let normalized = match[0];
+        if (normalized.includes(',') && normalized.includes('.')) {
+            normalized =
+                normalized.lastIndexOf(',') > normalized.lastIndexOf('.')
+                    ? normalized.replace(/\./g, '').replace(',', '.')
+                    : normalized.replace(/,/g, '');
+        }
+        else if (normalized.includes(',')) {
+            const parts = normalized.split(',');
+            normalized = /^\d{1,3}$/.test(parts[parts.length - 1])
+                ? normalized.replace(/,/g, '')
+                : normalized.replace(/,/g, '.');
+        }
+        const value = Number(normalized);
+        return Number.isFinite(value) && value >= 0 ? roundCurrency(value) : 0;
     }
     extractMeta(html, keys) {
         for (const key of keys) {
@@ -248,6 +343,15 @@ let ShopService = class ShopService {
             .replace(/&#39;|&apos;/g, "'")
             .replace(/&lt;/g, '<')
             .replace(/&gt;/g, '>')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&#(\d+);/g, (_, code) => {
+            const point = Number(code);
+            return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : '';
+        })
+            .replace(/&#x([0-9a-f]+);/gi, (_, code) => {
+            const point = parseInt(code, 16);
+            return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : '';
+        })
             .trim();
     }
     inferCategory(name, description) {
